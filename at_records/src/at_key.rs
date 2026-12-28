@@ -207,37 +207,37 @@ impl FromStr for AtKey {
             Ok(AtKey::new_public_key(
                 caps["record_id"].to_string(),
                 caps["namespace"].to_string(),
-                AtSign::new(caps["owner"].to_string()),
+                AtSign::new(&caps["owner"]),
             ))
         } else if let Some(caps) = private_re.captures(s) {
             trace!("Matched private key pattern");
             Ok(AtKey::new_private_key(
                 caps["record_id"].to_string(),
                 caps.name("namespace").map(|m| m.as_str().to_string()), // Converts Option<Match> to Option<String>
-                AtSign::new(caps["owner"].to_string()),
+                AtSign::new(&caps["owner"]),
             ))
         } else if let Some(caps) = user_re.captures(s) {
             trace!("Matched user key pattern");
             Ok(AtKey::new_user_key(
                 caps["record_id"].to_string(),
                 caps["namespace"].to_string(),
-                AtSign::new(caps["owner"].to_string()),
-                AtSign::new(caps["shared_with"].to_string()),
+                AtSign::new(&caps["owner"]),
+                AtSign::new(&caps["shared_with"]),
             ))
         } else if let Some(caps) = internal_re.captures(s) {
             trace!("Matched internal key pattern");
             Ok(AtKey::new_internal_key(
                 caps["record_id"].to_string(),
                 caps["namespace"].to_string(),
-                AtSign::new(caps["owner"].to_string()),
+                AtSign::new(&caps["owner"]),
             ))
         } else if let Some(caps) = cached_re.captures(s) {
             trace!("Matched cached key pattern");
             Ok(AtKey::new_cached_key(
                 caps["record_id"].to_string(),
                 caps["namespace"].to_string(),
-                AtSign::new(caps["owner"].to_string()),
-                AtSign::new(caps["cached_by"].to_string()),
+                AtSign::new(&caps["owner"]),
+                AtSign::new(&caps["cached_by"]),
             ))
         } else {
             error!("Input didn't match any expected key format.");
@@ -252,20 +252,15 @@ mod test {
 
     #[test]
     fn test_new_public_key() {
-        let at_key =
-            AtKey::new_public_key("record1", "namespace1", AtSign::new(String::from("alice")));
+        let at_key = AtKey::new_public_key("record1", "namespace1", AtSign::new("alice"));
         assert_eq!(at_key.to_string(), "public:record1.namespace1@alice");
     }
 
     #[test]
     fn test_new_private_key() {
-        let at_key = AtKey::new_private_key(
-            "record1",
-            Some("namespace1"),
-            AtSign::new(String::from("alice")),
-        );
+        let at_key = AtKey::new_private_key("record1", Some("namespace1"), AtSign::new("alice"));
         assert_eq!(at_key.to_string(), "private:record1.namespace1@alice");
-        let at_key = AtKey::new_private_key("record1", None, AtSign::new(String::from("alice")));
+        let at_key = AtKey::new_private_key("record1", None, AtSign::new("alice"));
         assert_eq!(at_key.to_string(), "private:record1@alice");
     }
 
@@ -274,16 +269,15 @@ mod test {
         let at_key = AtKey::new_user_key(
             "record1",
             "namespace1",
-            AtSign::new(String::from("alice")),
-            AtSign::new(String::from("bob")),
+            AtSign::new("alice"),
+            AtSign::new("bob"),
         );
         assert_eq!(at_key.to_string(), "@bob:record1.namespace1@alice");
     }
 
     #[test]
     fn test_new_internal_key() {
-        let at_key =
-            AtKey::new_internal_key("record1", "namespace1", AtSign::new(String::from("alice")));
+        let at_key = AtKey::new_internal_key("record1", "namespace1", AtSign::new("alice"));
         assert_eq!(at_key.to_string(), "_record1.namespace1@alice");
     }
 
@@ -292,8 +286,8 @@ mod test {
         let at_key = AtKey::new_cached_key(
             "record1",
             "namespace1",
-            AtSign::new(String::from("alice")),
-            AtSign::new(String::from("bob")),
+            AtSign::new("alice"),
+            AtSign::new("bob"),
         );
         assert_eq!(at_key.to_string(), "cached:@bob:record1.namespace1@alice");
     }
@@ -303,7 +297,7 @@ mod test {
     fn test_key_too_long() {
         let record_id = "a".repeat(200);
         let namespace = "b".repeat(200);
-        let owner = AtSign::new(String::from("alice"));
+        let owner = AtSign::new("alice");
         AtKey::new_private_key(record_id, Some(namespace), owner);
     }
 
