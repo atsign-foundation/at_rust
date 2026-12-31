@@ -8,7 +8,8 @@ pub struct AtSign {
 
 impl AtSign {
     /// Create a new atSign. `at_sign` should be a string without the `@` prefix.
-    pub fn new(at_sign: String) -> AtSign {
+    pub fn new(at_sign: impl Into<String>) -> AtSign {
+        let at_sign = at_sign.into();
         assert!(
             at_sign.len() <= 55,
             "at_sign must be less than 55 characters"
@@ -30,5 +31,21 @@ impl AtSign {
 impl Display for AtSign {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "@{}", self.at_sign)
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use super::*;
+
+    #[test]
+    fn test_new_from_str_and_string() {
+        let contact = String::from("alice");
+
+        let at_sign = AtSign::new("alice");
+
+        assert_eq!(at_sign.get_at_sign_with_prefix(), "@alice");
+        assert_eq!(at_sign, AtSign::new(&contact));
+        assert_eq!(at_sign, AtSign::new(contact));
     }
 }
